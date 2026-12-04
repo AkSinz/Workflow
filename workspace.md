@@ -19,7 +19,7 @@ Few things here are law: the Safety rules, the "never" rules for commits, merge 
 - projects/ stays on this Mac only, with no git and no remote. Editing it is housekeeping, outside "How a change goes": no review, no checks. Only a project's planner writes its folder; it saves the hand-overs it receives.
 - Throwaway output (screenshots, logs, previews, clones, check runs) goes in the session's scratchpad, never in a repo or this folder. So does a one-off script. A script sessions reuse (a merge queue, a machine lock) lives in agent-standards/scripts/.
 - Secrets and test logins go in the Mac's Keychain, or in a repo's git-ignored local env file only when a repo script reads it, with the key names in its example file. Never in git, Notion, chat or any other file. Move or read them only by commands that never print the values.
-- Worktrees live outside this folder. Add each at the ref you mean (the remote's default branch, a branch, a commit), never at a bare repo's HEAD, then install its locked dependencies. Remove what is no longer needed as you go: merged worktrees and branches, closed previews, stray files.
+- Worktrees live outside this folder. Add each at the ref you mean (the remote's default branch, a branch, a commit), never at a bare repo's HEAD, then install its locked dependencies. Remove what is no longer needed as you go, without asking: merged worktrees and branches, branches whose work is already in the default branch or is superseded or obsolete, closed previews, stray files; say in one line what went and why, and keep only what still holds work of use.
 - One session writes to a branch or worktree at a time, and two sessions never change the same files at once.
 - Before working in a repo, read its AGENTS.md (or the CLAUDE.md, CONTRIBUTING.md or README it has instead) and follow it. Read its CI file and its lint, format and type settings when the change touches them; otherwise run the tools.
 
@@ -142,5 +142,5 @@ What works today must still work after the change.
 
 - Never print secrets; cite the file, line and key name only.
 - Never send requests to production systems. Use a test system only when the task says so.
-- Before anything that throws work away (a reset, restoring or cleaning files, rewriting history, deleting a branch or a working copy with changes in it), say exactly what it will do and wait for a yes.
+- Before anything that throws away work still of use (a reset, restoring or cleaning files, rewriting history, deleting a branch or a working copy whose changes exist nowhere else and may still be needed), say exactly what it will do and wait for a yes. Removing what is merged, superseded or obsolete is housekeeping, not throwing work away.
 - Install nothing unless the task says so or the owner agrees. Installing a repo's own locked dependencies to run its checks is fine, and so is pulling a tool the repo's CI already runs, at its pinned version, to run the same check locally.
