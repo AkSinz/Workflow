@@ -1,4 +1,4 @@
-# agent-standards
+# Workflow
 
 How coding agents work with you, on any job and in any repo.
 
@@ -7,4 +7,4 @@ How coding agents work with you, on any job and in any repo.
 - `scripts/`: shared scripts (a merge queue that lands merge requests one at a time).
 
 ## Set it up
-Ask your agent (Claude Code, Codex or another): "Set up agent-standards for me by following AGENTS.md in this repo." It asks you three questions, links the files, and tells you the one step you do by hand.
+Ask your agent (Claude Code, Codex or another): "Set up https://github.com/AkSinz/Workflow for me by following its AGENTS.md." It goes in a folder named agent-standards inside your workspace. It asks you three questions, links the files, and tells you the one step you do by hand.
