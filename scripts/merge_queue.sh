@@ -1,6 +1,8 @@
 #!/bin/bash
 # merge_queue.sh IID... (run inside the repo): lands merge requests one at a time, in order. For each: rebase onto main
-# when behind, wait for its pipeline, retry failed jobs once, then approve and merge at the tested
+# when behind, wait for its pipeline (starting one when it waited behind others without one: pushed with
+# `git push -o ci.skip` and the pipeline its opening started cancelled), retry failed jobs once, then approve
+# and merge at the tested
 # head (no squash, branch removed) and cancel main's repeat pipeline when trees match. A merge
 # request that still fails is skipped and reported. Prints one summary at the end.
 # Run it from inside the repo (or set REPO); the GitLab project comes from that repo's origin.
@@ -20,10 +22,17 @@ for IID in "$@"; do
       err=$(api "$P/merge_requests/$IID?include_rebase_in_progress=true" | field 'm.get("merge_error") or ""')
       [ -n "$err" ] && { result="rebase conflict"; break; }
     fi
-    SHA=$(api "$P/merge_requests/$IID" | field 'm["sha"]'); retried=""; sleep 30
+    SHA=$(api "$P/merge_requests/$IID" | field 'm["sha"]'); retried=""; started=""; polls=0; sleep 30
     end=$((SECONDS+5400))
     while [ $SECONDS -lt $end ]; do
-      read -r PID ST < <(api "$P/merge_requests/$IID" | field '(m.get("head_pipeline") or {}).get("id"), (m.get("head_pipeline") or {}).get("status")' | tr -d "(),'")
+      read -r PID ST PSHA < <(api "$P/merge_requests/$IID" | field '(m.get("head_pipeline") or {}).get("id"), (m.get("head_pipeline") or {}).get("status"), (m.get("head_pipeline") or {}).get("sha")' | tr -d "(),'")
+      polls=$((polls+1))
+      # Pushed without a pipeline (and the one opening it started cancelled), and not rebased here, so
+      # nothing has started one: run its one pipeline now. With no pipeline at all, wait one poll first,
+      # as GitLab may still be creating one.
+      if [ -z "$started" ] && { { [ "$ST" = "None" ] && [ "$polls" -ge 2 ]; } || { { [ "$ST" = "skipped" ] || [ "$ST" = "canceled" ]; } && [ "$PSHA" = "$SHA" ]; }; }; then
+        api -X POST "$P/merge_requests/$IID/pipelines" >/dev/null; started=1; sleep 60; continue
+      fi
       if [ "$ST" = "failed" ] && [ -z "$retried" ]; then
         for j in $(api "$P/pipelines/$PID/jobs?per_page=50" | python3 -c 'import json,sys; print(" ".join(str(j["id"]) for j in json.load(sys.stdin) if j["status"]=="failed"))'); do api -X POST "$P/jobs/$j/retry" >/dev/null; done
         retried=1; sleep 90; continue
