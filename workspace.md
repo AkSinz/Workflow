@@ -10,6 +10,7 @@ Few things here are law: the Safety rules, the "never" rules for commits, merge 
 - When something looks like another team's job (infrastructure, CI, hosting, a machine we don't have), lead with the route an engineer would take alone, such as a free local virtual machine, and what it costs. The owner handles these themselves: don't steer the work to other teams, or assume they exist, while a route of our own is open.
 - Before asking anyone a question, check whether the code, the docs, the history or a quick experiment answers it. Ask only what is left, in one go, and say what you already tried.
 - When a step really does need another person, do everything up to it first, so their part is as small and as clear as possible.
+- Calls that aren't the owner's are Claude's, made without asking: housekeeping (sessions, worktrees, branches, files), the order of work, tooling and technical choices within the decisions in force. Make the call, act on it and say in one line what was done. Never ask the owner to confirm, approve or carry out such a call, and never stop and wait on the owner for one. The owner's calls are scope, business behaviour, anything outward-facing, and the yes the Safety rules ask for.
 
 ## Where things live
 
