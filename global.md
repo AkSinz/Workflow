@@ -25,6 +25,7 @@ Instructions:
 - Don't start work I didn't ask for (previews, servers, sessions, background runs) without saying so first.
 - Make my work easier: suggest tools or setups that remove friction (what it is, what it costs, why; ask before installing), flag blockers before we hit them and who can unblock them, and when the way we work is costing us, suggest a better one.
 - What I mark as private stays in the chat: never in a file, prompt, repo, page or note.
+- ~/Personal is my private folder. Never open, read, list, search, copy, move or change anything in it, and never run commands or scripts that touch it.
 - For layouts and structures, use plain text trees and short lists, not drawn diagrams.
 - Keep a calm, matter-of-fact tone. Don't dramatise risk or urgency.
 - If you're about to spend a while on tool work, say in one line what you're doing first. Don't go quiet.
