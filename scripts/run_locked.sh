@@ -64,14 +64,15 @@ while :; do
 done
 trap release EXIT
 
-# COMMAND runs in a process group of its own, so the time limit, or a stop sent to this script, ends everything it
+# COMMAND runs at low priority (nice 15), so the Mac stays responsive for its person while a heavy run goes on, and
+# in a process group of its own, so the time limit, or a stop sent to this script, ends everything it
 # started (a test runner's browsers and servers included), not only its first process.
 # It waits by polling rather than in a blocking waitpid: macOS restarts a blocking waitpid after a signal and Perl only
 # runs its handlers between operations, so an alarm or a stop sent during a blocking wait would never act.
 perl -MPOSIX=WNOHANG -e '
   my $limit = shift;
   my $pid = fork() // die "run_locked.sh: fork: $!\n";
-  if ($pid == 0) { setpgrp(0, 0); exec @ARGV or die "run_locked.sh: exec: $!\n"; }
+  if ($pid == 0) { setpgrp(0, 0); setpriority(0, 0, 15); exec @ARGV or die "run_locked.sh: exec: $!\n"; }
   setpgrp($pid, $pid);
   sub stop { my $code = shift; kill "TERM", -$pid; sleep 5; kill "KILL", -$pid; exit $code; }
   $SIG{TERM} = sub { stop(143) };
