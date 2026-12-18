@@ -66,18 +66,22 @@ trap release EXIT
 
 # COMMAND runs in a process group of its own, so the time limit, or a stop sent to this script, ends everything it
 # started (a test runner's browsers and servers included), not only its first process.
-perl -e '
+# It waits by polling rather than in a blocking waitpid: macOS restarts a blocking waitpid after a signal and Perl only
+# runs its handlers between operations, so an alarm or a stop sent during a blocking wait would never act.
+perl -MPOSIX=WNOHANG -e '
   my $limit = shift;
   my $pid = fork() // die "run_locked.sh: fork: $!\n";
   if ($pid == 0) { setpgrp(0, 0); exec @ARGV or die "run_locked.sh: exec: $!\n"; }
   setpgrp($pid, $pid);
   sub stop { my $code = shift; kill "TERM", -$pid; sleep 5; kill "KILL", -$pid; exit $code; }
-  $SIG{ALRM} = sub { stop(142) };
   $SIG{TERM} = sub { stop(143) };
   $SIG{INT} = sub { stop(130) };
   $SIG{HUP} = sub { stop(129) };
-  alarm $limit;
-  waitpid($pid, 0);
+  my $deadline = time + $limit;
+  until (waitpid($pid, WNOHANG) == $pid) {
+    stop(142) if time >= $deadline;
+    select(undef, undef, undef, 1);
+  }
   my $st = $?;
   exit($st & 127 ? 128 + ($st & 127) : $st >> 8);
 ' "$LIMIT" "$@" <&0 &
